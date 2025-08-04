@@ -1,0 +1,142 @@
+1. Has duplicate -
+    hasDuplicate(nums) {
+        const obj = {};
+        for(let i = 0; i < nums.length; i++){
+            if(obj[nums[i]]) return true;
+            obj[nums[i]] = true;
+        }
+        return false;
+        //return new Set(nums).size !== nums.length;
+    }
+
+2. Valid Anagram -
+    isAnagram(s, t) {
+        if (s.length !== t.length) return false;
+        const obj = {};
+        for (let i = 0; i < s.length; i++) {
+            if(obj[s[i]] !== undefined) {
+                obj[s[i]]++;
+            } else {
+                obj[s[i]] = 1;
+            }
+        }
+        for (let i = 0; i < t.length; i++) {
+            if (obj[t[i]]) {
+                const count = obj[t[i]]--;
+                if(count < 0) return false;
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+
+3. Two Sum - twoSum(nums, target) {
+      const obj = {
+          [nums[0]]: 0
+      };
+      for(let i = 1; i < nums.length; i++) {
+          if(obj[target - nums[i]] !== undefined) {
+              return [obj[target - nums[i]], i]
+          }
+          obj[nums[i]] = i;
+      }
+      return false;
+  }
+
+4. Group Anagrams - 
+    groupAnagrams(strs) {
+        const obj = {};
+
+        for(const s of strs) {
+            const sorted = s.split('').sort().join('');
+            if (obj[sorted]) {
+                obj[sorted].push(s);
+            } else {
+                obj[sorted] = [s];
+            }
+        }
+
+        return Object.values(obj);
+    }
+5. topKFrequent(nums, k) {
+        const obj = {};
+        for(let i = 0; i < nums.length; i++) {
+            const key = nums[i];
+            if (obj[key]) {
+                obj[key].value++;
+            } else {
+                obj[key] = {
+                    key,
+                    value: 1,
+                };
+            }
+        }
+        console.log('obj = ', obj);
+        return Object.values(obj)
+            .sort((a,b) => a.value > b.value ? -1 : 1)
+            .slice(0, k)
+            .map(o => o.key);
+    }
+
+6. productExceptSelf(nums) {
+        const result = [];
+        let zerosCount = 0;
+        const prod = nums.reduce((acc, num, i) => {
+            if (num === 0) {
+                zerosCount++;
+                return acc;
+            }
+            return acc * num;
+        }, [1]);
+        if (zerosCount > 1) return nums.map(_ => 0);
+        for (let i = 0; i < nums.length; i++) {
+            if (zerosCount === 0) {
+                result.push(prod / nums[i]);
+            } else {
+                result.push(nums[i] === 0 ? prod : 0);
+            }
+        }
+        return result;
+    }
+
+7. isValidSudoku(board) {
+        const rows = Array.from({length: 9}, () => new Set());
+        const cols = Array.from({length: 9}, () => new Set());
+        const boxes = Array.from({length: 9}, () => new Set());
+        for (let i = 0; i < board.length; i++) {
+            for (let j = 0; j < board[i].length; j++) {
+                const val = board[i][j];
+                if (val === '.') continue;
+
+                if (rows[i].has(val)) return false;
+                rows[i].add(val);
+
+                if (cols[j].has(val)) return false;
+                cols[j].add(val);
+
+                const boxIndex = Math.floor(i / 3) * 3 + Math.floor(j / 3);
+                if (boxes[boxIndex].has(val)) return false;
+                boxes[boxIndex].add(val);
+            }
+        }
+        return true;
+    }
+
+8. longestConsecutive(nums) {
+        if (!nums.length) return 0;
+        if (nums.length === 1) return 1;
+        let result = 1, maxResult = 1;
+        const sortedUnique = [...new Set(nums.sort((a,b) => a > b ? 1 : -1))];
+        for (let i = 1; i < sortedUnique.length; i++) {
+            if (sortedUnique[i] - sortedUnique[i - 1] === 1) {
+                result++;
+            } else {
+                if (result > maxResult) {
+                    maxResult = result;
+                }
+                result = 1;
+            }
+        }
+        return Math.max(maxResult, result);
+    }
